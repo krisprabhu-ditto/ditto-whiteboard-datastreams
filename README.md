@@ -62,6 +62,25 @@ The app reads the same repository-root `.env` during its build. Without
 credentials it runs in local-preview mode. See [Testing](docs/TESTING.md) for
 Apple package and app test commands.
 
+## Rust desktop example
+
+[`whiteboard-rust/`](whiteboard-rust/README.md) adds an egui desktop canvas,
+protocol/session core, durable clocks, and a Data Streams transport targeting
+**Rust SDK `=5.4.0-dev.data-streams.1` from crates.io**, through the public
+`data_streams` API. Local preview and the locked SDK-free tests build today:
+
+```bash
+cargo run --manifest-path whiteboard-rust/sdk-free/Cargo.toml --locked \
+  -p whiteboard-app -- --data-dir /tmp/whiteboard-preview
+```
+
+Leave runtime credentials unset for local preview. The SDK downloads its matching
+native library automatically; private GitHub/registry credentials are not
+required. Native transport behavior and interoperability with the 5.2.0
+Apple/Android apps remain pending. See the
+[integration contract](whiteboard-rust/SDK_CONTRACT.md) for API
+mappings and build evidence and the [acceptance matrix](whiteboard-rust/ACCEPTANCE.md).
+
 ## Connect nearby devices
 
 1. Install the same build on two physical Android devices.
@@ -119,6 +138,8 @@ and Swift/Android interoperability checks.
   acceptance.
 - [Release builds](docs/RELEASING.md) — R8, signing, AAB output, native
   alignment, and verification.
+- [Rust example](whiteboard-rust/README.md) — desktop preview, SDK-free checks,
+  and the pending SDK 5.4 integration.
 - [Data Streams API reference](DittoDataStreams.md) — exact advanced SDK
   declarations.
 - [Data Streams integration guide](SKILL.md) — advanced ownership,

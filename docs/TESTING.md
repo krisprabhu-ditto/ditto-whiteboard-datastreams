@@ -1,5 +1,36 @@
 # Testing
 
+## Rust example
+
+The Rust desktop example has a separately resolvable, locked SDK-free workspace:
+
+```bash
+python3 whiteboard-rust/scripts/check-harness.py
+cargo fmt --manifest-path whiteboard-rust/Cargo.toml --all -- --check
+cargo clippy --manifest-path whiteboard-rust/sdk-free/Cargo.toml \
+  --workspace --all-targets --locked --no-default-features -- -D warnings
+cargo test --manifest-path whiteboard-rust/sdk-free/Cargo.toml \
+  --workspace --locked --no-default-features
+```
+
+Checks include a headless egui canvas, all drawing tools, canonical Swift/Kotlin
+fixtures, reducer order/conflicts, snapshot corruption/deadlines/busy contention,
+bounded queues, durable clock reservations and ten-peer fake-network convergence.
+The [Rust README](../whiteboard-rust/README.md) documents fixture regeneration and
+desktop builds. `.github/workflows/rust.yml` runs these checks without credentials.
+Its separate SDK job builds, tests, and lints the pinned crates.io package
+`dittolive-ditto = "=5.4.0-dev.data-streams.1"`. The SDK downloads its matching
+native library; no private source or registry credentials are needed. Dependency,
+native download, linking, and compilation errors fail the job.
+
+The SDK gate links the desktop and tests against the published package's matching
+native library. See the Rust SDK contract for recorded build/test results. Type
+checking without native linking can also use the SDK's `DOCS_RS=1` mode; see the
+Rust README. No real Rust ↔ Apple/Android convergence, radio or latency claim
+follows from type checking or pure tests. Record those results in the
+[Rust acceptance matrix](../whiteboard-rust/ACCEPTANCE.md), using the
+[SDK contract](../whiteboard-rust/SDK_CONTRACT.md) for native build evidence and runtime acceptance gates.
+
 Whiteboard keeps the existing lightweight manual dependency container and uses
 fakes at its `WhiteboardTransport` seam. The test stack is JUnit 4,
 coroutines-test, Robolectric, Compose UI testing, Compose Preview Screenshot
