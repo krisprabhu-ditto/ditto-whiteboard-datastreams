@@ -92,6 +92,15 @@ struct BoardScreen: View {
     #endif
   }
 
+  private var usesCompactSystemToolbar: Bool {
+    #if os(iOS) && compiler(>=6.4) && !IOS_27_0_SDK
+    if #available(iOS 27.1, *) {
+      return !isExpanded
+    }
+    #endif
+    return false
+  }
+
   /// In iPhone landscape, retain the zoom readout but group the secondary
   /// actions so the navigation bar has room for its title and the status bar.
   private var usesCollapsedNavigationActions: Bool {
@@ -163,9 +172,7 @@ struct BoardScreen: View {
             onSelectTool: model.selectTool,
             onSelectColor: model.selectColor
           )
-        } else if #available(iOS 27.1, *) {
-          EmptyView()
-        } else {
+        } else if !usesCompactSystemToolbar {
           CompactToolbar(
             selectedTool: model.activeTool,
             selectedColorArgb: model.selectedColorArgb,
@@ -192,7 +199,8 @@ struct BoardScreen: View {
       }
       #endif
       #if os(iOS)
-        if #available(iOS 27.1, *), !isExpanded {
+        #if compiler(>=6.4) && !IOS_27_0_SDK
+        if #available(iOS 27.1, *), usesCompactSystemToolbar {
           CompactBoardSystemToolbar(
             viewport: $viewport,
             selectedTool: model.activeTool,
@@ -205,7 +213,9 @@ struct BoardScreen: View {
             onClear: { confirmClear = true },
             onToggleSidebar: { showSidebar.toggle() }
           )
-        } else if usesCollapsedNavigationActions {
+        }
+        #endif
+        if !usesCompactSystemToolbar, usesCollapsedNavigationActions {
           ToolbarItem(placement: .topBarTrailing) {
             ZoomToolbarMenu(viewport: $viewport)
           }
@@ -218,7 +228,7 @@ struct BoardScreen: View {
               onToggleSidebar: { showSidebar.toggle() }
             )
           }
-        } else {
+        } else if !usesCompactSystemToolbar {
           ToolbarItemGroup(placement: .topBarTrailing) {
             if !isExpanded {
               ZoomToolbarMenu(viewport: $viewport)
@@ -897,7 +907,7 @@ private struct CompactToolbarFallback: View {
   }
 }
 
-#if os(iOS)
+#if os(iOS) && compiler(>=6.4) && !IOS_27_0_SDK
 /// Uses standard toolbar placements. iPhone Duo moves these controls into the
 /// lower portion of its vertical shared bar; other compact iPhones keep the
 /// same content in a horizontal bottom toolbar.

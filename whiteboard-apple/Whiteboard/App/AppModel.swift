@@ -266,6 +266,7 @@ final class LiveTransportFactory: @unchecked Sendable {
         transportConfigCustomizer: { config in
           config.peerToPeer.bluetoothLE.isEnabled = debugTransports.bluetoothLEEnabled
           config.peerToPeer.lan.isEnabled = debugTransports.lanEnabled
+          config.listen.tcp.isEnabled = debugTransports.lanEnabled
           config.peerToPeer.lan.isMDNSEnabled = debugTransports.mdnsEnabled
           config.peerToPeer.lan.isMulticastEnabled = debugTransports.multicastEnabled
           config.peerToPeer.awdl.isEnabled = debugTransports.awdlEnabled
