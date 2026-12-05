@@ -678,7 +678,9 @@ public final class DittoWhiteboardTransport: WhiteboardTransport, @unchecked Sen
       config.peerToPeer.lan.isMulticastEnabled = true
       // Apple has no Wi-Fi Aware; AWDL is the nearest equivalent.
       config.peerToPeer.awdl.isEnabled = true
-      config.listen.tcp.isEnabled = false
+      // Ditto advertises the OS-assigned TCP port alongside UDP for LAN discovery.
+      config.listen.tcp.isEnabled = true
+      config.listen.tcp.port = 0
       transportConfigCustomizer?(&config)
     }
   }

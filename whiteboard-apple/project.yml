@@ -1,6 +1,7 @@
 name: Whiteboard
 options:
   bundleIdPrefix: com.ditto.whiteboard
+  preGenCommand: ./scripts/generate_credentials.sh
   deploymentTarget:
     iOS: "17.0"
     macOS: "14.0"
@@ -51,6 +52,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.ditto.whiteboard.apple
         PRODUCT_NAME: Whiteboard
         SUPPORTED_PLATFORMS: "iphoneos iphonesimulator macosx"
+        # Xcode 27.0 and 27.1 both ship Swift 6.4, but only 27.1 has the vertical toolbar APIs.
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphone*27.0*]": "$(inherited) IOS_27_0_SDK"
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../Frameworks"
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO

@@ -647,13 +647,16 @@ class DittoWhiteboardTransport(
     val hasWifiAware = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
       context.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_AWARE) &&
       debugTransports.wifiAwareEnabled
+    val lanEnabled = debugTransports.lanEnabled
     ditto.updateTransportConfig { config ->
       config.peerToPeer.bluetoothLe.enabled = hasBle
       config.peerToPeer.wifiAware.enabled = hasWifiAware
-      config.peerToPeer.lan.enabled = debugTransports.lanEnabled
+      config.peerToPeer.lan.enabled = lanEnabled
       config.peerToPeer.lan.mdnsEnabled = debugTransports.mdnsEnabled
       config.peerToPeer.lan.multicastEnabled = debugTransports.multicastEnabled
-      config.listen.tcp.enabled = false
+      // Give LAN discovery a TCP endpoint alongside UDP. Ditto advertises the assigned port.
+      config.listen.tcp.enabled = lanEnabled
+      config.listen.tcp.port = 0
     }
   }
 

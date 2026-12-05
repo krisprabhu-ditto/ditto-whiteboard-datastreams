@@ -6,6 +6,8 @@ use anyhow::{ensure, Context, Result};
 use prost::Message;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+pub const BOARD_ID: &str = "demo";
+pub const PROTOCOL_VERSION: u32 = 5;
 pub const RELIABLE_LIMIT: usize = 1024 * 1024;
 pub const LIVE_LIMIT: usize = 64 * 1024;
 pub const TRANSFER_LIMIT: usize = 16 * 1024 * 1024;
@@ -87,8 +89,8 @@ pub fn decode_snapshot(mut b: &[u8]) -> Result<Vec<Operation>> {
 }
 pub fn envelope(peer: &str, sequence: u64, lamport: u64, payload: Payload) -> wire::Envelope {
     wire::Envelope {
-        protocol_version: 5,
-        board_id: "demo".into(),
+        protocol_version: PROTOCOL_VERSION,
+        board_id: BOARD_ID.into(),
         sender_peer_key: peer.into(),
         sender_sequence: sequence,
         lamport,
@@ -111,12 +113,12 @@ pub fn decode_envelope(b: &[u8], peer: &str) -> Result<wire::Envelope> {
     ensure!(b.len() <= RELIABLE_LIMIT, "Reliable frame too large");
     let e = wire::Envelope::decode(b)?;
     ensure!(
-        e.protocol_version == 5,
+        e.protocol_version == PROTOCOL_VERSION,
         "Incompatible protocol version {}",
         e.protocol_version
     );
     ensure!(
-        e.board_id == "demo" && valid_key(&e.sender_peer_key) && e.sender_peer_key == peer,
+        e.board_id == BOARD_ID && valid_key(&e.sender_peer_key) && e.sender_peer_key == peer,
         "Board or connected sender mismatch"
     );
     ensure!(
@@ -169,8 +171,8 @@ pub fn encode_live(p: &Preview) -> Result<Vec<u8>> {
         prev = *point;
     }
     Ok(wire::LiveEnvelope {
-        protocol_version: 5,
-        board_id: "demo".into(),
+        protocol_version: PROTOCOL_VERSION,
+        board_id: BOARD_ID.into(),
         sender_peer_key: p.peer.clone(),
         sender_sequence: p.sequence,
         sender_session_id: p.session.clone(),
@@ -188,8 +190,8 @@ pub fn decode_live(b: &[u8], peer: &str, now: u64) -> Result<Preview> {
     let e = wire::LiveEnvelope::decode(b)?;
     let p = e.preview.context("Missing preview")?;
     ensure!(
-        e.protocol_version == 5
-            && e.board_id == "demo"
+        e.protocol_version == PROTOCOL_VERSION
+            && e.board_id == BOARD_ID
             && valid_key(&e.sender_peer_key)
             && e.sender_peer_key == peer,
         "Live version/board/sender mismatch"

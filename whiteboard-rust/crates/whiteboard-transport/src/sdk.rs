@@ -158,6 +158,14 @@ impl Driver {
             ditto.update_transport_config(|c|{c.peer_to_peer.lan.enabled=true;c.peer_to_peer.bluetooth_le.enabled=false;c.peer_to_peer.awdl.enabled=false;c.peer_to_peer.wifi_aware.enabled=false;});
             Ok::<_,anyhow::Error>(ditto)
         })?;
+        // Android and Apple admit only peers that advertise the Whiteboard board ID.
+        ditto.presence()
+            .set_peer_metadata(&serde_json::json!({
+                "application": "ditto-whiteboard",
+                "boardId": protocol::BOARD_ID,
+                "protocolVersion": protocol::PROTOCOL_VERSION,
+            }))
+            .context("Could not publish Whiteboard presence metadata")?;
         let peer = ditto.presence().graph().local_peer.peer_key.clone();
         ensure!(
             whiteboard_core::valid_key(&peer),

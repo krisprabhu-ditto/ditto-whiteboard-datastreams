@@ -77,10 +77,14 @@ func appleLANDiscoveryIsFullyEnabledByDefault() throws {
   let transport = try DittoWhiteboardTransport(credentials: makeCredentials(databaseID: UUID().uuidString))
   defer { transport.close() }
 
-  let lan = transport.ditto.transportConfig.peerToPeer.lan
+  let config = transport.ditto.transportConfig
+  let lan = config.peerToPeer.lan
   #expect(lan.isEnabled)
   #expect(lan.isMDNSEnabled)
   #expect(lan.isMulticastEnabled)
+  #expect(config.listen.tcp.isEnabled)
+  #expect(config.listen.tcp.port == 0)
+  #expect(config.connect.tcpServers.isEmpty)
 }
 
 private struct ConnectedPair {
